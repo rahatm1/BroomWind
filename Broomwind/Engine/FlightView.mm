@@ -1,4 +1,5 @@
 #define GLES_SILENCE_DEPRECATION
+#import <OpenGLES/ES3/gl.h>
 #import "FlightView.h"
 #import <GLKit/GLKit.h>
 #import "Renderer.hpp"
