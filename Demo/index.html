@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#182e35">
+<link rel="icon" href="data:,">
+<title>Broomwind • Valley flight</title>
+<style>
+:root{color-scheme:dark;--paper:#fff8de;--gold:#ffdc81;--edge:max(24px,4.7vw);--top:max(env(safe-area-inset-top),18px,4vh);--base:max(23px,env(safe-area-inset-bottom),7vh)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#182e35;font:600 16px/1.25 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:var(--paper);touch-action:none;overscroll-behavior:none}
+#scene,#cover,#shade,#world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scene{overflow:hidden}
+#cover{object-fit:cover}
+#world{opacity:0;transition:opacity .3s}
+.ready #world{opacity:1}
+#shade{background:linear-gradient(to top,rgba(6,23,28,.83),rgba(7,22,26,.48) 15%,transparent 37%);transition:opacity .4s}
+button,a{font:inherit;cursor:pointer;border:0;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:46px;padding:11px 20px;border-radius:40px;background:#13252288;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px #fff4 inset}
+button:active,a:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9}
+button.primary{color:#1f382e;background:var(--paper);padding:15px 28px;letter-spacing:-.025em;font-size:18px;box-shadow:0 5px 24px #0f18164a;min-height:56px}
+button.primary svg{width:24px;height:24px}
+#title{position:absolute;inset:auto max(env(safe-area-inset-right),var(--edge)) var(--base) max(env(safe-area-inset-left),var(--edge));display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.titletext{filter:drop-shadow(0 3px 13px #09141570)}
+h1,h2{font:italic 500 clamp(44px,min(8.1vw,14.2vh),148px)/.99 'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,'Times New Roman',serif;letter-spacing:-.064em;margin:0}
+h1{margin-left:-.05em}
+.eyebrow{display:flex;justify-content:flex-start;align-items:center;gap:11px;color:var(--gold);text-transform:uppercase;font-size:clamp(10px,1.05vw,15px);font-weight:660;letter-spacing:.24em;margin:0 0 8px 4px}
+.eyebrow::before{content:"";width:34px;height:1px;background:currentColor}
+.actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+#watch{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-weight:540;text-shadow:0 1px 5px #13251c;padding:11px 9px}
+#watch svg{width:18px;height:18px;fill:currentColor}
+#status{position:absolute;bottom:calc(100% + 10px);right:0;font-size:13px;max-width:calc(100vw - 60px);text-align:center;padding:6px 12px;letter-spacing:.015em;border-radius:22px;background:#11232ec4}
+#hud{display:none;position:absolute;inset:var(--top) max(20px,env(safe-area-inset-right),3vw) auto max(20px,env(safe-area-inset-left),3vw);justify-content:space-between;align-items:center;pointer-events:none}
+.score{border-radius:32px;background:#0b202981;padding:9px 17px;display:flex;align-items:center;gap:11px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0004;backdrop-filter:blur(12px)}
+.score svg{color:#fadd8a;fill:var(--gold);stroke-width:0}
+#points{border-left:1px solid #fff6;padding-left:13px;font-weight:500}
+.round{width:46px;height:46px;padding:0;pointer-events:auto;background:#0b202988}
+#help{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--base);text-align:center;text-shadow:0 2px 9px #041c21;color:white;font-size:clamp(13px,1.3vw,18px);font-weight:520;transition:opacity .45s;pointer-events:none;opacity:0;white-space:nowrap}
+#panel{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(15px,3.6vh,32px);background:rgba(7,23,32,.46);text-shadow:0 2px 22px #0b2031c0;text-align:center}
+#panel h2{font-size:clamp(50px,9vw,90px)}
+#panel .actions{gap:12px}
+#result{font-size:clamp(14px,2vw,20px)}
+#video{display:none;position:absolute;inset:0;background:#071319}
+video{object-fit:contain;width:100%;height:100%;touch-action:auto}
+#close{position:absolute;top:var(--top);right:var(--edge);z-index:2}
+#knob{position:absolute;pointer-events:none;border:1.5px solid #ffffff83;border-radius:100%;width:76px;height:76px;transform:translate(-50%,-50%);background:#07151b1a}
+#knob:after{content:"";position:absolute;left:26px;top:26px;transform:translate(var(--x,0px),var(--y,0px));background:#fff9e3d9;box-shadow:0 1px 5px #0002;border-radius:50%;width:22px;height:22px}
+#progress{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--gold);transform-origin:0;transform:scaleX(0);display:none}
+body[data-mode=play] #scene{pointer-events:auto;cursor:grab}
+body[data-mode=play] #hud,body[data-mode=play] #progress{display:flex}
+body:not([data-mode=home]) #title{display:none}
+body:not([data-mode=home]) #shade{opacity:0}
+body[data-mode=pause] #panel,body[data-mode=end] #panel,body[data-mode=film] #video{display:flex}
+[hidden]{display:none!important}
+@media (orientation:portrait){
+  #world{left:50%;transform:translateX(-50%);width:124vh;width:124dvh}
+  #title{align-items:center;flex-direction:column;gap:24px;text-align:center}
+  h1{font-size:clamp(50px,15vw,112px)}
+  .eyebrow{justify-content:center;margin:0 0 6px}
+  .eyebrow:after{content:"";width:34px;height:1px;background:currentColor}
+  #title .actions{flex-direction:row-reverse}
+  #shade{background:linear-gradient(to top,#061b22e3,rgba(7,22,26,.45) 21%,transparent 43%)}
+  #status{top:calc(-100vh + 240px);bottom:auto;right:auto}
+  button.primary{min-height:50px;padding:11px 22px;font-size:17px}
+  .actions{gap:6px}
+  #watch{font-size:14px}
+}
+@media (max-height:490px){
+  #title{align-items:flex-end}
+  button.primary{min-height:46px;font-size:16px;padding:11px 21px}
+  #watch{font-size:14px}
+  .actions{gap:6px}
+  .eyebrow{margin-bottom:4px}
+}
+@media (max-aspect-ratio:1/2),(max-width:360px){
+  #title .actions{gap:3px}
+  button.primary{padding:10px 16px}
+}
+</style>
+</head>
+<body data-mode="home">
+<div id="scene">
+<img id="cover" src="start.jpg" alt="Flying a broom along a poppy-lined lane toward a cottage and windmill" draggable="false">
+<canvas id="world" aria-label="Flight through the valley"></canvas>
+<div id="shade"></div>
+</div>
+<div id="title">
+ <div class="titletext"><p class="eyebrow">Valley flight</p><h1>Broomwind</h1></div>
+ <div class="actions">
+  <button id="watch"><svg viewBox="0 0 24 24"><path d="M6 4.5L20 12 6 19.5Z"/></svg>Watch demo</button>
+  <button class="primary" id="start">Take flight<svg viewBox="0 0 24 24"><path d="M3 13H20M14 6l7 7-7 7"/></svg></button>
+ </div>
+ <div id="status" role="status" hidden></div>
+</div>
+<div id="hud">
+ <div class="score"><svg viewBox="0 0 24 24"><path d="M21 2C20 16 18 22 6 20L3 23l-1-1 13-14-12 10C-1 4 15 6 21 2Z"/></svg><span id="leaves">0 / 15</span><span id="points">0</span></div>
+ <button aria-label="Pause" id="pause" class="round"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</div>
+<div id="help">Drag to steer and catch the golden leaves</div>
+<div id="progress"></div>
+<div id="knob" hidden></div>
+<div id="panel">
+ <h2 id="state">Paused</h2><div id="result"></div>
+ <div class="actions">
+  <button id="home" class="round" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 10l9-8 9 8v11h-6v-8H9v8H3z"/></svg></button>
+  <button id="restart" class="round" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+  <button id="resume" class="primary">Resume</button>
+ </div>
+</div>
+<div id="video">
+ <video id="movie" preload="none" controls playsinline muted src="Flight.mp4" poster="start.jpg"></video>
+ <button id="close" aria-label="Close demo" class="round"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+</div>
+<script src="flight.js"></script>
+<script src="display.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
