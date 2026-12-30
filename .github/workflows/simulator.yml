@@ -1,0 +1,24 @@
+name: Simulator build
+on:
+  push:
+    paths:
+      - 'Broomwind/**'
+      - 'Broomwind.xcodeproj/**'
+      - '.github/workflows/simulator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test flight controls and scoring
+        run: |
+          clang++ -std=c++17 Tests/FlightTests.cpp -o "$RUNNER_TEMP/flights"
+          "$RUNNER_TEMP/flights"
+      - name: Build without signing
+        run: xcodebuild -project Broomwind.xcodeproj -scheme Broomwind -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
